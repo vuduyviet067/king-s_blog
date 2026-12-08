@@ -94,3 +94,17 @@ jobs:
         run: make docker-build
       - name: Smoke-test the web runtime image
         run: make docker-smoke
+
+  # Single required status check for the `main` ruleset: passes only when every job above passed.
+  gate:
+    name: CI build test deploy
+    runs-on: ubuntu-latest
+    if: always()
+    needs: [backend, web, codegen, docker]
+    steps:
+      - name: All jobs succeeded
+        run: |
+          if [ "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "true" ]; then
+            echo "A required job did not succeed: ${{ toJSON(needs.*.result) }}"
+            exit 1
+          fi
