@@ -1,0 +1,11 @@
+# Generates the Echo v5 strict server interface + models from api/openapi.yaml.
+# Run via `make gen` (do not edit the generated file by hand).
+package: oapi
+output: internal/oapi/openapi.gen.go
+generate:
+  echo5-server: true
+  strict-server: true
+  models: true
+  embedded-spec: false
+output-options:
+  skip-prune: false

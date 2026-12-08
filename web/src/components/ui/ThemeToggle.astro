@@ -1,0 +1,67 @@
+---
+import { useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const tr = useTranslations(Astro.props.locale);
+---
+
+<button
+  type="button"
+  class="theme-toggle inline-flex h-9 items-center gap-2 rounded-sm border border-border px-3 font-mono text-xs text-muted hover:text-fg"
+  aria-label={tr('theme.toggle')}
+  data-label-light={tr('theme.light')}
+  data-label-dark={tr('theme.dark')}
+>
+  <span class="theme-toggle-label">{tr('theme.light')}</span>
+</button>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const buttons = document.querySelectorAll('.theme-toggle');
+
+    const readStored = () => {
+      try {
+        return localStorage.getItem('theme');
+      } catch {
+        return null;
+      }
+    };
+
+    const sync = () => {
+      const dark = root.dataset.theme === 'dark';
+      buttons.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(dark));
+        const label = btn.querySelector('.theme-toggle-label');
+        if (label) label.textContent = dark ? btn.dataset.labelDark : btn.dataset.labelLight;
+      });
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('theme', next);
+        } catch {
+          // storage blocked: the choice lasts for this page only
+        }
+        sync();
+      });
+    });
+
+    // Follow OS changes only while the user has not chosen explicitly.
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+      const stored = readStored();
+      if (stored !== 'light' && stored !== 'dark') {
+        root.dataset.theme = event.matches ? 'dark' : 'light';
+        sync();
+      }
+    });
+
+    sync();
+  })();
+</script>

@@ -1,0 +1,20 @@
+{
+  "site.name": "King's Blog",
+  "site.description": "Engineering blog, projects and résumé.",
+  "nav.skipToContent": "Skip to main content",
+  "nav.primary": "Primary navigation",
+  "nav.home": "Home",
+  "lang.label": "Language",
+  "lang.switchTo": "Tiếng Việt",
+  "theme.toggle": "Toggle light/dark theme",
+  "theme.light": "Light",
+  "theme.dark": "Dark",
+  "home.title": "Under construction",
+  "home.lead": "Projects, articles and the résumé will appear here in the upcoming phases.",
+  "error.404.title": "Page not found",
+  "error.404.body": "The page you requested does not exist or has moved.",
+  "error.500.title": "Something went wrong",
+  "error.500.body": "The server failed to handle the request. Please try again in a few minutes.",
+  "error.backHome": "Back to home",
+  "footer.rights": "All rights reserved."
+}

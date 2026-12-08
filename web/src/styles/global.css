@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* `dark:` utilities follow the data-theme attribute set by the inline theme script. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme inline {
+  --color-bg: var(--kb-bg);
+  --color-surface: var(--kb-surface);
+  --color-fg: var(--kb-fg);
+  --color-muted: var(--kb-muted);
+  --color-border: var(--kb-border);
+  --color-accent: var(--kb-accent);
+  --font-sans: var(--kb-font-sans);
+  --font-mono: var(--kb-font-mono);
+  --radius-sm: var(--kb-radius);
+}
+
+@layer base {
+  html {
+    background-color: var(--kb-bg);
+    color: var(--kb-fg);
+    font-family: var(--kb-font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  a {
+    color: var(--kb-accent);
+    text-underline-offset: 0.2em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--kb-accent);
+    outline-offset: 2px;
+    border-radius: var(--kb-radius);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "site.name": "King's Blog",
+  "site.description": "Blog kỹ thuật, dự án và CV cá nhân.",
+  "nav.skipToContent": "Bỏ qua, đến nội dung chính",
+  "nav.primary": "Điều hướng chính",
+  "nav.home": "Trang chủ",
+  "lang.label": "Ngôn ngữ",
+  "lang.switchTo": "English",
+  "theme.toggle": "Chuyển giao diện sáng/tối",
+  "theme.light": "Sáng",
+  "theme.dark": "Tối",
+  "home.title": "Trang đang được xây dựng",
+  "home.lead": "Nội dung về dự án, bài viết và CV sẽ có mặt ở đây trong các phase tiếp theo.",
+  "error.404.title": "Không tìm thấy trang",
+  "error.404.body": "Đường dẫn bạn truy cập không tồn tại hoặc đã được chuyển đi.",
+  "error.500.title": "Đã có lỗi xảy ra",
+  "error.500.body": "Máy chủ gặp sự cố khi xử lý yêu cầu. Vui lòng thử lại sau ít phút.",
+  "error.backHome": "Về trang chủ",
+  "footer.rights": "Bảo lưu mọi quyền."
+}

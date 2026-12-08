@@ -1,0 +1,55 @@
+---
+/*
+ * `/` negotiates the language:
+ * - browsers: 302 to /vi or /en based on Accept-Language;
+ * - crawlers: no redirect; they get a plain x-default page linking every locale
+ *   (with hreflang alternates), so both language versions are discoverable.
+ */
+import { localePath, locales, pickLocale, t } from '@/i18n';
+import { buildAlternates, isBot } from '@/lib/seo/alternates';
+import '@/styles/global.css';
+
+export const prerender = false;
+
+// The response depends on these headers: caches/CDNs must not share it across them.
+const vary = 'Accept-Language, User-Agent';
+Astro.response.headers.set('Vary', vary);
+
+if (!isBot(Astro.request.headers.get('user-agent'))) {
+  const locale = pickLocale(Astro.request.headers.get('accept-language'));
+  // Built by hand: Astro.redirect() would drop the Vary header.
+  return new Response(null, {
+    status: 302,
+    headers: { Location: localePath(locale), Vary: vary, 'Cache-Control': 'private, no-cache' },
+  });
+}
+
+const site = Astro.site ?? new URL(Astro.url.origin);
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t('vi', 'site.name')}</title>
+    <meta name="description" content={`${t('vi', 'site.description')} ${t('en', 'site.description')}`} />
+    {buildAlternates(site, '/').map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+  </head>
+  <body class="bg-bg p-6 text-fg">
+    <main>
+      <h1 class="text-2xl font-semibold">{t('vi', 'site.name')}</h1>
+      <ul class="mt-4 space-y-2">
+        {locales.map((locale) => (
+          <li>
+            <a href={localePath(locale)} hreflang={locale} lang={locale}>
+              {t(locale, 'site.description')}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>

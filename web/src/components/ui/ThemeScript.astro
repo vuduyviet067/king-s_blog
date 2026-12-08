@@ -1,0 +1,18 @@
+---
+// Runs synchronously in <head> before first paint to set data-theme: no flash of the
+// wrong theme (no FOUC). Stored choice wins; otherwise follow the OS setting.
+---
+
+<script is:inline>
+  (() => {
+    let stored = null;
+    try {
+      stored = localStorage.getItem('theme');
+    } catch {
+      // storage blocked: fall back to the OS preference
+    }
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme =
+      stored === 'light' || stored === 'dark' ? stored : prefersDark ? 'dark' : 'light';
+  })();
+</script>

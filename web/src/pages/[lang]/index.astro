@@ -1,0 +1,18 @@
+---
+import { locales, useTranslations, type Locale } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+const tr = useTranslations(locale);
+---
+
+<BaseLayout locale={locale} title={tr('site.name')} path="/">
+  <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{tr('home.title')}</h1>
+  <p class="mt-4 max-w-prose text-lg text-muted">{tr('home.lead')}</p>
+</BaseLayout>

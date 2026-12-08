@@ -1,0 +1,10 @@
+---
+import ErrorPage from '@/components/sections/ErrorPage.astro';
+
+// Rendered on demand so the language can be inferred from the requested path.
+export const prerender = false;
+
+Astro.response.status = 404;
+---
+
+<ErrorPage status={404} />

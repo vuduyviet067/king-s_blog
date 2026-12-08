@@ -1,0 +1,23 @@
+---
+import { localePath, locales, useTranslations, type Locale } from '@/i18n';
+
+interface Props {
+  locale: Locale;
+  /** Locale-less path of the current page, e.g. '/' or '/blog'. */
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const tr = useTranslations(locale);
+const other = locales.find((l) => l !== locale) ?? locale;
+---
+
+<a
+  href={localePath(other, path)}
+  hreflang={other}
+  lang={other}
+  class="inline-flex h-9 items-center rounded-sm border border-border px-3 font-mono text-xs text-muted no-underline hover:text-fg"
+  aria-label={`${tr('lang.label')}: ${tr('lang.switchTo')}`}
+>
+  {other.toUpperCase()}
+</a>

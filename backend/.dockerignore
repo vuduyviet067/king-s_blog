@@ -1,0 +1,8 @@
+tmp/
+**/*_test.go
+.env
+.env.*
+Dockerfile
+.dockerignore
+.golangci.yml
+.air.toml

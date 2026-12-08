@@ -1,0 +1,19 @@
+# Dev reverse proxy: same routing as production, plain HTTP on :80 (published as :8080).
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	encode zstd gzip
+
+	@api path /api/* /healthz /readyz
+	handle @api {
+		reverse_proxy api:8081
+	}
+
+	handle {
+		# Astro dev server; websockets (HMR) are proxied automatically.
+		reverse_proxy web:4321
+	}
+}

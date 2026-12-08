@@ -1,0 +1,24 @@
+---
+import { defaultLocale, localePath, splitLocale, useTranslations } from '@/i18n';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+interface Props {
+  status: 404 | 500;
+}
+
+const { status } = Astro.props;
+// Error pages are not under /[lang]; infer the language from the requested URL.
+const locale = splitLocale(Astro.url.pathname).locale ?? defaultLocale;
+const tr = useTranslations(locale);
+const title = status === 404 ? tr('error.404.title') : tr('error.500.title');
+const body = status === 404 ? tr('error.404.body') : tr('error.500.body');
+---
+
+<BaseLayout locale={locale} title={title} noindex>
+  <p class="font-mono text-sm text-muted">{status}</p>
+  <h1 class="mt-2 text-3xl font-semibold tracking-tight">{title}</h1>
+  <p class="mt-4 max-w-prose text-muted">{body}</p>
+  <p class="mt-8">
+    <a href={localePath(locale)}>{tr('error.backHome')}</a>
+  </p>
+</BaseLayout>

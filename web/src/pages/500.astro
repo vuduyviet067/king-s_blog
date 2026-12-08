@@ -1,0 +1,10 @@
+---
+import ErrorPage from '@/components/sections/ErrorPage.astro';
+
+export const prerender = false;
+
+// Astro passes the thrown error as a prop; it is logged by the server, never shown.
+Astro.response.status = 500;
+---
+
+<ErrorPage status={500} />

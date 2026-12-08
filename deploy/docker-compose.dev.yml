@@ -1,0 +1,74 @@
+# Local development stack with hot reload. Start with `make dev`, open http://localhost:8080
+#   caddy    :8080 -> /api/*, /healthz, /readyz -> api ; everything else -> web
+#   api      Go + air (bind-mounted source, polling watcher)
+#   web      Astro dev server (bind-mounted source, polling watcher)
+#   postgres PostgreSQL with a named volume
+name: kings-blog-dev
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kingsblog}
+      POSTGRES_USER: ${POSTGRES_USER:-kingsblog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kingsblog}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ../backend
+      target: dev
+    environment:
+      APP_ENV: development
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      HTTP_ADDR: ":8081"
+      DATABASE_URL: postgres://${POSTGRES_USER:-kingsblog}:${POSTGRES_PASSWORD:-kingsblog}@postgres:5432/${POSTGRES_DB:-kingsblog}?sslmode=disable
+      AUTO_MIGRATE: "true"
+      SITE_URL: http://localhost:8080
+      SHOP_ENABLED: "false"
+    volumes:
+      - ../backend:/app
+      - gomod:/go/pkg/mod
+      - gobuild:/root/.cache/go-build
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../web
+      target: dev
+    environment:
+      PUBLIC_SITE_URL: http://localhost:8080
+      API_INTERNAL_URL: http://api:8081
+      WATCH_POLLING: "true"
+      ASTRO_TELEMETRY_DISABLED: "1"
+    volumes:
+      - ../web:/app
+      # Keep the container's Linux node_modules; never use the host's.
+      - /app/node_modules
+    depends_on:
+      - api
+
+  caddy:
+    image: caddy:2.11-alpine
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api
+      - web
+
+volumes:
+  pgdata:
+  gomod:
+  gobuild:

@@ -1,0 +1,43 @@
+/*
+ * Design tokens (PROVISIONAL — neutral placeholders).
+ * The real palette, type scale and fonts are chosen with the owner in Phase 1.
+ * Every color pair below meets WCAG AA (>= 4.5:1) in both themes.
+ */
+:root {
+  color-scheme: light;
+  --kb-bg: #fafaf9;
+  --kb-surface: #f5f5f4;
+  --kb-fg: #1c1917;
+  --kb-muted: #57534e;
+  --kb-border: #e7e5e4;
+  --kb-accent: #1d4ed8;
+
+  --kb-font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --kb-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --kb-radius: 4px;
+  --kb-duration: 200ms;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --kb-bg: #0c0a09;
+  --kb-surface: #1c1917;
+  --kb-fg: #f5f5f4;
+  --kb-muted: #a8a29e;
+  --kb-border: #292524;
+  --kb-accent: #93c5fd;
+}
+
+/* No-JS fallback: follow the OS when the theme script could not run. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --kb-bg: #0c0a09;
+    --kb-surface: #1c1917;
+    --kb-fg: #f5f5f4;
+    --kb-muted: #a8a29e;
+    --kb-border: #292524;
+    --kb-accent: #93c5fd;
+  }
+}
