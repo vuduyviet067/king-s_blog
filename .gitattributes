@@ -1,0 +1,20 @@
+# Normalize line endings: the repo is edited on Windows but built in Linux containers.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.glb binary
+*.woff2 binary
+
+# Generated code: collapse in diffs.
+backend/internal/oapi/*.gen.go linguist-generated=true
+backend/internal/platform/db/platformdb/** linguist-generated=true
+web/src/lib/api/schema.d.ts linguist-generated=true
