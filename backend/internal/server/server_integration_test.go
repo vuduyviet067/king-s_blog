@@ -24,7 +24,7 @@ import (
 )
 
 // postgresImage must match deploy/docker-compose*.yml.
-const postgresImage = "postgres:19-alpine"
+const postgresImage = "postgres:18-alpine"
 
 // TestServer_EndToEnd boots a real PostgreSQL, applies the embedded migrations and
 // calls the probes through the full HTTP stack (middleware, generated router, handlers).
