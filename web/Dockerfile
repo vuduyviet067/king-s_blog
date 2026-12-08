@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_VERSION=26
+ARG NODE_VERSION=24
 
 # ---- base: pnpm --------------------------------------------------------------
 FROM node:${NODE_VERSION}-alpine AS base
@@ -24,11 +24,13 @@ COPY . .
 RUN pnpm build
 
 # ---- prod-deps: runtime dependencies only ------------------------------------
+# `astro` and `@astrojs/node` are build-time devDependencies: the standalone
+# adapter bundles the server runtime into dist/server.
 FROM base AS prod-deps
 COPY package.json pnpm-lock.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile --prod
 
-# ---- runtime -----------------------------------------------------------------
+# ---- runtime: node + dist + prod deps, no pnpm/npm cache, non-root -----------
 FROM node:${NODE_VERSION}-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=4321 ASTRO_TELEMETRY_DISABLED=1

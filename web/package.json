@@ -15,18 +15,20 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "gen:api": "openapi-typescript ../api/openapi.yaml -o src/lib/api/schema.d.ts"
+    "gen:api": "openapi-typescript ../api/openapi.yaml -o src/lib/api/schema.d.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@astrojs/node": "11.1.15",
-    "astro": "7.4.14",
     "openapi-fetch": "0.17.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@astrojs/node": "11.1.15",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.65.2",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "^24.19.4",
+    "astro": "7.4.14",
     "eslint": "10.16.0",
     "eslint-plugin-astro": "3.2.3",
     "globals": "^17.15.0",

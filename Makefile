@@ -87,8 +87,8 @@ fmt: ## Format Go and web sources
 	cd backend && $(GOLANGCI) fmt ./...
 	cd web && pnpm format
 
-.PHONY: test test-go test-go-short
-test: test-go ## Run all tests (Go integration tests need Docker)
+.PHONY: test test-go test-go-short test-web
+test: test-go test-web ## Run all tests (Go integration tests need Docker)
 
 test-go: ## Go unit + integration tests (testcontainers)
 	cd backend && go test $(GO_TEST_FLAGS) ./...
@@ -96,9 +96,12 @@ test-go: ## Go unit + integration tests (testcontainers)
 test-go-short: ## Go unit tests only (no Docker)
 	cd backend && go test -short ./...
 
+test-web: build-web ## Web e2e tests (Playwright) against the production build
+	cd web && pnpm test:e2e
+
 # ---------------------------------------------------------------------------- build
 
-.PHONY: build build-go build-web docker-build
+.PHONY: build build-go build-web docker-build docker-smoke
 build: build-go build-web ## Build backend binary and web bundle
 
 build-go: ## Build the Go binary into backend/bin/api
@@ -110,6 +113,9 @@ build-web: ## Build the Astro server bundle into web/dist
 docker-build: ## Build production images (runtime targets)
 	docker build --target runtime -t kings-blog-api:local backend
 	docker build --target runtime -t kings-blog-web:local web
+
+docker-smoke: ## Start the web runtime image and probe key routes (run docker-build first)
+	bash deploy/smoke-web.sh kings-blog-web:local
 
 # ---------------------------------------------------------------------------- database
 

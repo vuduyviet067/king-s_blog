@@ -30,7 +30,7 @@ backend/
   internal/modules/<module>/  domain/ → app/ → adapters/{postgres,http}/ + module.go (facade public)
   internal/archtest/          test kiểm tra luật phụ thuộc
 web/src/
-  pages/[lang]/               trang public theo ngôn ngữ; pages/index.astro = điều hướng theo Accept-Language
+  pages/[lang]/               trang public theo ngôn ngữ; pages/index.astro = điều hướng CHỈ theo Accept-Language (có → 302, không có → trang x-default; không đọc User-Agent)
   layouts/ components/{ui,sections}/ features/{three,admin}/
   i18n/                       vi.json, en.json, t()/useTranslations() — mọi chuỗi UI nằm ở đây
   lib/api/                    schema.d.ts (CODE SINH) + client openapi-fetch
@@ -73,8 +73,8 @@ Module: `identity`, `portfolio`, `blog`, `media`, `contact`; shop: `catalog`, `o
 | `make dev` | Chạy toàn stack hot reload tại http://localhost:8080 |
 | `make gen` / `make check-gen` | Sinh code (oapi-codegen, sqlc qua Docker, openapi-typescript) / kiểm tra đã sinh |
 | `make lint` | golangci-lint (Docker) + ESLint + Prettier + astro check |
-| `make test` / `make test-go-short` | Test Go đầy đủ (cần Docker) / chỉ unit test |
-| `make build` / `make docker-build` | Build binary + bundle web / build image runtime |
+| `make test` / `make test-go-short` / `make test-web` | Test Go đầy đủ (cần Docker) + e2e web / chỉ unit test Go / chỉ e2e web (Playwright, chạy trên bản build) |
+| `make build` / `make docker-build` / `make docker-smoke` | Build binary + bundle web / build image runtime / chạy thử image web |
 | `make migrate-up|down|status` | Migration (dev stack phải đang chạy) |
 
-Môi trường Windows: Makefile tự dùng Git Bash; cần Node ≥ 22.23.4 cho Astro 7.
+Môi trường Windows: Makefile tự dùng Git Bash; dùng Node 24 LTS (tối thiểu 22.23.4 cho Astro 7). `astro`, `@astrojs/node` là devDependencies: bản build standalone đã gói runtime vào `dist/server`.

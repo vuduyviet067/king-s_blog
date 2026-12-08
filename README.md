@@ -44,7 +44,7 @@ Sửa file `.go` hoặc `.astro` thì container tự reload. Migration chạy t�
 make help            # danh sách lệnh
 make gen             # sinh lại code từ api/openapi.yaml và db/queries
 make lint            # lint Go + web
-make test            # test Go (integration test cần Docker)
+make test            # test Go (integration test cần Docker) + e2e web (Playwright)
 make build           # build binary Go + bundle Astro
 make migrate-create name=blog_init
 ```
