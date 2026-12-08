@@ -23,11 +23,3 @@ export function buildAlternates(site: URL, path: string): Alternate[] {
 export function canonicalUrl(site: URL, locale: Locale, path: string): string {
   return new URL(localePath(locale, path), site).href;
 }
-
-const BOT_PATTERN =
-  /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|linkedin|whatsapp|telegram|discord|twitter|skype|lighthouse|headless/i;
-
-/** Crawlers must not be redirected by language negotiation. */
-export function isBot(userAgent: string | null | undefined): boolean {
-  return !!userAgent && BOT_PATTERN.test(userAgent);
-}

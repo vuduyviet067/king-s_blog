@@ -1,26 +1,28 @@
 ---
 /*
- * `/` negotiates the language:
- * - browsers: 302 to /vi or /en based on Accept-Language;
- * - crawlers: no redirect; they get a plain x-default page linking every locale
- *   (with hreflang alternates), so both language versions are discoverable.
+ * `/` negotiates the language from Accept-Language only (never User-Agent):
+ * - header present: 302 to /vi or /en (best q-value match, default locale otherwise);
+ * - header absent (crawlers, curl, ...): 200 x-default page linking every locale
+ *   with hreflang alternates, so both language versions are discoverable.
+ * Both responses depend on Accept-Language, hence `Vary: Accept-Language`.
  */
 import { localePath, locales, pickLocale, t } from '@/i18n';
-import { buildAlternates, isBot } from '@/lib/seo/alternates';
+import { buildAlternates } from '@/lib/seo/alternates';
 import '@/styles/global.css';
 
 export const prerender = false;
 
-// The response depends on these headers: caches/CDNs must not share it across them.
-const vary = 'Accept-Language, User-Agent';
-Astro.response.headers.set('Vary', vary);
+const negotiationHeaders = { Vary: 'Accept-Language', 'Cache-Control': 'private, no-cache' };
+for (const [name, value] of Object.entries(negotiationHeaders)) {
+  Astro.response.headers.set(name, value);
+}
 
-if (!isBot(Astro.request.headers.get('user-agent'))) {
-  const locale = pickLocale(Astro.request.headers.get('accept-language'));
-  // Built by hand: Astro.redirect() would drop the Vary header.
+const acceptLanguage = Astro.request.headers.get('accept-language')?.trim();
+if (acceptLanguage) {
+  // Built by hand: Astro.redirect() returns a fresh Response without our headers.
   return new Response(null, {
     status: 302,
-    headers: { Location: localePath(locale), Vary: vary, 'Cache-Control': 'private, no-cache' },
+    headers: { Location: localePath(pickLocale(acceptLanguage)), ...negotiationHeaders },
   });
 }
 
