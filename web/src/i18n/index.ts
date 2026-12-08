@@ -39,20 +39,28 @@ export function splitLocale(pathname: string): { locale: Locale | undefined; pat
   return { locale: undefined, path: pathname };
 }
 
+/** Locale for visitors whose Accept-Language names no supported language. */
+export const fallbackLocale: Locale = 'en';
+
 /**
- * Picks the best supported locale from an Accept-Language header,
- * honouring q-values. Falls back to the default locale.
+ * Picks a locale from an Accept-Language header: languages are ranked by
+ * q-value (ties keep header order, q=0 means "not acceptable"); the first
+ * `vi*` or `en*` tag wins. Anything else falls back to English.
  */
 export function pickLocale(acceptLanguage: string | null | undefined): Locale {
-  if (!acceptLanguage) return defaultLocale;
+  if (!acceptLanguage) return fallbackLocale;
 
   const ranked = acceptLanguage
     .split(',')
     .map((part, index) => {
-      const [tag = '', ...params] = part.trim().split(';');
-      const q = params.map((p) => p.trim()).find((p) => p.startsWith('q='));
-      const quality = q ? Number.parseFloat(q.slice(2)) : 1;
-      return { lang: tag.toLowerCase().split('-')[0] ?? '', quality: Number.isNaN(quality) ? 0 : quality, index };
+      const [tag = '', ...params] = part.split(';').map((p) => p.trim());
+      const q = params.find((p) => /^q\s*=/i.test(p));
+      const quality = q === undefined ? 1 : Number.parseFloat(q.slice(q.indexOf('=') + 1));
+      return {
+        lang: tag.toLowerCase().split('-')[0] ?? '',
+        quality: Number.isFinite(quality) ? Math.min(Math.max(quality, 0), 1) : 0,
+        index,
+      };
     })
     .filter((entry) => entry.quality > 0)
     .sort((a, b) => b.quality - a.quality || a.index - b.index);
@@ -60,5 +68,5 @@ export function pickLocale(acceptLanguage: string | null | undefined): Locale {
   for (const { lang } of ranked) {
     if (isLocale(lang)) return lang;
   }
-  return defaultLocale;
+  return fallbackLocale;
 }

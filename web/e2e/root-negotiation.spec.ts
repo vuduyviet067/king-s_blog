@@ -45,11 +45,17 @@ test.describe('GET / language negotiation', () => {
   });
 
   for (const { header, location } of [
-    { header: 'en-US,en;q=0.9', location: '/en' },
+    { header: 'vi', location: '/vi' },
     { header: 'vi-VN,vi;q=0.9,en;q=0.8', location: '/vi' },
+    { header: 'en-US,en;q=0.9', location: '/en' },
+    { header: 'en;q=0.9, vi;q=0.8', location: '/en' },
+    { header: 'en;q=0.3, vi;q=0.8', location: '/vi' },
     { header: 'fr-FR,en;q=0.5,vi;q=0.4', location: '/en' },
-    { header: 'en;q=0.3,vi;q=0.8', location: '/vi' },
-    { header: 'fr, de', location: '/vi' }, // no supported language: default locale
+    { header: 'fr', location: '/en' }, // unsupported language: English
+    { header: 'fr, de;q=0.9, ja;q=0.8', location: '/en' },
+    { header: 'fr, vi;q=0.8', location: '/vi' }, // first supported language by q-value
+    { header: 'vi;q=0, en;q=0.5', location: '/en' }, // q=0 means "not acceptable"
+    { header: '*', location: '/en' },
   ]) {
     test(`Accept-Language "${header}" redirects 302 to ${location}`, async () => {
       const res = await get({ 'Accept-Language': header });

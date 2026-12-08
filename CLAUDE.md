@@ -30,7 +30,7 @@ backend/
   internal/modules/<module>/  domain/ → app/ → adapters/{postgres,http}/ + module.go (facade public)
   internal/archtest/          test kiểm tra luật phụ thuộc
 web/src/
-  pages/[lang]/               trang public theo ngôn ngữ; pages/index.astro = điều hướng CHỈ theo Accept-Language (có → 302, không có → trang x-default; không đọc User-Agent)
+  pages/[lang]/               trang public theo ngôn ngữ; pages/index.astro = điều hướng CHỈ theo Accept-Language (có → 302 theo q-value: vi* → /vi, còn lại → /en; không có → trang x-default; không đọc User-Agent)
   layouts/ components/{ui,sections}/ features/{three,admin}/
   i18n/                       vi.json, en.json, t()/useTranslations() — mọi chuỗi UI nằm ở đây
   lib/api/                    schema.d.ts (CODE SINH) + client openapi-fetch
